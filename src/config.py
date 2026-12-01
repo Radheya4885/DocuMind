@@ -92,3 +92,14 @@ TEMPERATURE = 0.2
 APP_NAME = "DocuMind"
 
 APP_VERSION = "1.0.0"
+
+# Gemini fallback models
+FALLBACK_LLM_MODELS = [
+    "models/gemini-3.1-flash-lite",
+    "models/gemini-2.5-flash-lite"
+]
+
+# API configuration
+LLM_TIMEOUT_MS = 30000
+LLM_PROBE_TIMEOUT_MS = 15000
+LLM_MAX_OUTPUT_TOKENS = 2048
