@@ -5,8 +5,8 @@ from typing import Any
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from src.config import CANDIDATE_K, RRF_K, TOP_K
-from src.embeddings import EmbeddingManager, load_vector_store
+from src.config import CANDIDATE_K, EMBEDDING_DIMENSION, RRF_K, TOP_K
+from src.embeddings import EmbeddingManager, load_vector_store, save_vector_store
 
 
 def tokenize(text: str) -> list[str]:
@@ -150,3 +150,98 @@ class HybridRetriever:
                 break
 
         return results
+
+    def _rebuild_bm25(self) -> None:
+        tokenized_corpus = [tokenize(chunk["text"]) for chunk in self.metadata]
+        self.bm25 = BM25Okapi(tokenized_corpus)
+        self.corpus_size = len(self.metadata)
+
+    def add_document_chunks(
+        self,
+        source_name: str,
+        chunks: Sequence[dict[str, Any]],
+        persist: bool = True,
+    ) -> dict[str, Any]:
+        """Encode and upsert chunks for a document, rebuilding vector & BM25 indexes."""
+        if not chunks:
+            raise ValueError(f"No valid text chunks were produced for '{source_name}'.")
+
+        chunk_list = list(chunks)
+        new_embeddings = self.embedding_manager.generate_embeddings(chunk_list)
+
+        keep_indices = [
+            idx
+            for idx, item in enumerate(self.metadata)
+            if item.get("source") != source_name
+        ]
+        replaced = len(keep_indices) < len(self.metadata)
+
+        kept_metadata = [self.metadata[idx] for idx in keep_indices]
+        if keep_indices:
+            kept_embeddings = self.embeddings[keep_indices]
+            combined_embeddings = np.vstack([kept_embeddings, new_embeddings]).astype(np.float32)
+        else:
+            combined_embeddings = new_embeddings.astype(np.float32)
+
+        next_id = max((int(item.get("chunk_id", 0)) for item in kept_metadata), default=0) + 1
+        indexed_new_chunks: list[dict[str, Any]] = []
+        pages: set[int] = set()
+        for offset, chunk in enumerate(chunk_list):
+            page = int(chunk.get("page", 1))
+            pages.add(page)
+            indexed_new_chunks.append(
+                {
+                    "chunk_id": next_id + offset,
+                    "source": source_name,
+                    "page": page,
+                    "chunk_index": int(chunk.get("chunk_index", offset + 1)),
+                    "text": chunk["text"],
+                }
+            )
+
+        self.metadata = kept_metadata + indexed_new_chunks
+        self.embeddings = combined_embeddings
+        self._rebuild_bm25()
+
+        if persist:
+            save_vector_store(self.embeddings, self.metadata, overwrite=True)
+
+        total_documents = len({item["source"] for item in self.metadata})
+        return {
+            "filename": source_name,
+            "pages": len(pages),
+            "chunks": len(indexed_new_chunks),
+            "replaced": replaced,
+            "total_documents": total_documents,
+            "total_chunks": self.corpus_size,
+        }
+
+    def remove_document(
+        self,
+        source_name: str,
+        persist: bool = True,
+    ) -> dict[str, Any]:
+        """Remove a document from the active vector & BM25 indexes."""
+        keep_indices = [
+            idx
+            for idx, item in enumerate(self.metadata)
+            if item.get("source") != source_name
+        ]
+        if len(keep_indices) == len(self.metadata):
+            raise KeyError(f"Document '{source_name}' was not found.")
+        if not keep_indices:
+            raise ValueError("At least one document must remain indexed.")
+
+        self.metadata = [self.metadata[idx] for idx in keep_indices]
+        self.embeddings = self.embeddings[keep_indices].reshape(-1, EMBEDDING_DIMENSION).astype(np.float32)
+        self._rebuild_bm25()
+
+        if persist:
+            save_vector_store(self.embeddings, self.metadata, overwrite=True)
+
+        total_documents = len({item["source"] for item in self.metadata})
+        return {
+            "deleted": source_name,
+            "total_documents": total_documents,
+            "total_chunks": self.corpus_size,
+        }

@@ -1,0 +1,225 @@
+
+.glass-composer {
+  width: 100%;
+  max-width: 768px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 30px;
+
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.7),
+    0 8px 32px rgba(60, 50, 110, 0.08);
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+[data-theme="dark"] .glass-composer {
+  background: rgba(48, 51, 74, 0.55);
+  border-color: rgba(255, 255, 255, 0.12);
+
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.glass-composer:focus-within {
+  border-color: var(--accent-interactive, #7164E8);
+}
+
+.composer-input {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  max-height: 200px;
+
+  padding: 4px 2px 8px;
+
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+
+  background: transparent;
+  color: var(--text-primary);
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.68;
+}
+
+.composer-input::placeholder {
+  color: var(--text-muted);
+}
+
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.composer-tool-button,
+.composer-send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition:
+    background var(--transition-fast, 120ms) ease,
+    border-color var(--transition-fast, 120ms) ease,
+    color var(--transition-fast, 120ms) ease,
+    transform var(--transition-fast, 120ms) ease,
+    opacity var(--transition-fast, 120ms) ease;
+}
+
+.composer-tool-button {
+  background: transparent;
+  border: 1px solid var(--border-primary, #DFE1F0);
+  color: var(--text-secondary);
+}
+
+.composer-tool-button:hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.composer-send-button {
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.composer-send-button.ready:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.composer-send-button.ready:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.composer-tool-button:disabled,
+.composer-send-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.knowledge-mode,
+.knowledge-mode-button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 12px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: transparent;
+  color: var(--text-secondary);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  transition:
+    background var(--transition-fast, 160ms) ease,
+    color var(--transition-fast, 160ms) ease;
+}
+
+.knowledge-mode svg,
+.knowledge-mode-button svg {
+  flex-shrink: 0;
+}
+
+.knowledge-mode-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.knowledge-mode-button:hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.knowledge-mode-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.spin-icon {
+  animation: documind-spin 1s linear infinite;
+}
+
+@keyframes documind-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.welcome-area {
+  gap: 28px;
+}
+
+@media (max-width: 767px) {
+  .glass-composer {
+    padding: 12px 14px;
+    border-radius: 24px;
+  }
+
+  .composer-tools {
+    gap: 8px;
+  }
+
+  .composer-tool-button,
+  .composer-send-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .knowledge-mode,
+  .knowledge-mode-button {
+    padding: 8px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-composer,
+  .composer-tool-button,
+  .composer-send-button,
+  .knowledge-mode-button {
+    transition: none;
+  }
+
+  .spin-icon {
+    animation: none;
+  }
+}

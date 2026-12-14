@@ -1,5 +1,8 @@
+import base64
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -247,6 +250,56 @@ class TestDocuMindAPI(unittest.TestCase):
                     )
                     self.assertEqual(pre.status_code, 200)
                     self.assertEqual(pre.headers.get("access-control-allow-origin"), origin)
+
+    def test_upload_and_delete_documents(self):
+        fake_rag = _make_fake_rag()
+        fake_rag.retriever.add_document_chunks = MagicMock(
+            return_value={
+                "filename": "notes.txt",
+                "pages": 1,
+                "chunks": 1,
+                "replaced": False,
+                "total_documents": 4,
+                "total_chunks": 5,
+            }
+        )
+        fake_rag.retriever.remove_document = MagicMock(
+            return_value={
+                "deleted": "notes.txt",
+                "total_documents": 3,
+                "total_chunks": 4,
+            }
+        )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_raw = Path(tmp_dir)
+            with (
+                patch.object(api_main, "RAGPipeline", return_value=fake_rag),
+                patch.object(api_main, "RAW_DATA_DIR", tmp_raw),
+            ):
+                with TestClient(api_main.app) as client:
+                    encoded = base64.b64encode(b"Hello DocuMind notes for testing.").decode("ascii")
+                    res = client.post(
+                        "/api/documents/upload",
+                        json={"files": [{"filename": "notes.txt", "content_base64": encoded}]},
+                    )
+                    self.assertEqual(res.status_code, 200)
+                    body = res.json()
+                    self.assertEqual(body["total_documents"], 4)
+                    self.assertEqual(body["total_chunks"], 5)
+                    self.assertEqual(body["uploaded"][0]["filename"], "notes.txt")
+                    self.assertTrue((tmp_raw / "notes.txt").is_file())
+
+                    bad_ext = client.post(
+                        "/api/documents/upload",
+                        json={"files": [{"filename": "malware.exe", "content_base64": encoded}]},
+                    )
+                    self.assertEqual(bad_ext.status_code, 400)
+
+                    del_res = client.delete("/api/documents/notes.txt")
+                    self.assertEqual(del_res.status_code, 200)
+                    self.assertEqual(del_res.json()["deleted"], "notes.txt")
+                    self.assertFalse((tmp_raw / "notes.txt").exists())
 
                 bad = client.options(
                     "/api/chat",

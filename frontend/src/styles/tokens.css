@@ -1,0 +1,100 @@
+
+/* Aurora Light — Default Theme */
+
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --bg-primary: #f5f7ff;
+  --bg-secondary: #f8faff;
+  --bg-sidebar: #e9edfa;
+  --bg-elevated: #ffffff;
+
+  /* Typography */
+  --text-primary: #25243d;
+  --text-secondary: #65617c;
+  --text-muted: #77738b;
+
+  /* Aurora Brand */
+  --aurora-lavender: #7164e8;
+  --aurora-periwinkle: #b5a3ff;
+  --aurora-ice: #9eddeb;
+
+  --accent-interactive: #5546c2;
+  --accent-soft: #ede9ff;
+
+  /* Borders */
+  --border-primary: #dfe1f0;
+
+  /* Liquid Glass */
+  --glass-bg: rgba(255, 255, 255, 0.38);
+  --glass-sidebar: rgba(233, 237, 250, 0.55);
+  --glass-hover: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: rgba(64, 51, 120, 0.09);
+
+  /* Ambient illumination */
+  --glow-lavender: rgba(181, 163, 255, 0.28);
+  --glow-ice: rgba(158, 221, 235, 0.3);
+
+  /* Status */
+  --status-success: #16805d;
+  --status-error: #c23d4b;
+  --status-warning: #946200;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 64px;
+  --chat-max-width: 800px;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --transition-fast: 120ms;
+  --transition-normal: 200ms;
+  --transition-slow: 300ms;
+}
+
+/* Aurora Midnight — Dark Theme */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-primary: #131522;
+  --bg-secondary: #191b2b;
+  --bg-sidebar: #1c1e30;
+  --bg-elevated: #24273b;
+
+  --text-primary: #f0effa;
+  --text-secondary: #b8b6ce;
+  --text-muted: #9694ad;
+
+  --aurora-lavender: #a89bff;
+  --aurora-periwinkle: #8174ef;
+  --aurora-ice: #83d5e6;
+
+  --accent-interactive: #a89bff;
+  --accent-soft: #302b50;
+
+  --border-primary: #414058;
+
+  --glass-bg: rgba(48, 51, 74, 0.38);
+  --glass-sidebar: rgba(28, 30, 48, 0.55);
+  --glass-hover: rgba(64, 66, 94, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+  --glass-shadow: rgba(0, 0, 0, 0.25);
+
+  --glow-lavender: rgba(129, 116, 239, 0.15);
+  --glow-ice: rgba(131, 213, 230, 0.09);
+
+  --status-success: #63d6ad;
+  --status-error: #ff8c98;
+  --status-warning: #f4c76c;
+}

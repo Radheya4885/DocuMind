@@ -1,0 +1,14 @@
+
+function App() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FF]">
+      <h1 className="text-4xl font-semibold tracking-tight text-[#25243D]">
+        DocuMind
+      </h1>
+
+      <p className="mt-3 text-sm text-[#65617C]">
+        Your documents. A deeper understanding.
+      </p>
+    </main>
+  )
+}

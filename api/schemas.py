@@ -61,3 +61,36 @@ class SystemStats(BaseModel):
     embedding_model: str
     llm_model: str
     retrieval_method: str
+
+
+class UploadFilePayload(BaseModel):
+
+    filename: str = Field(min_length=1, max_length=255)
+    content_base64: str = Field(min_length=1)
+
+
+class UploadDocumentsRequest(BaseModel):
+
+    files: list[UploadFilePayload] = Field(min_length=1, max_length=20)
+
+
+class UploadedDocumentResult(BaseModel):
+
+    filename: str
+    pages: int
+    chunks: int
+    replaced: bool
+
+
+class UploadDocumentsResponse(BaseModel):
+
+    uploaded: list[UploadedDocumentResult]
+    total_documents: int
+    total_chunks: int
+
+
+class DeleteDocumentResponse(BaseModel):
+
+    deleted: str
+    total_documents: int
+    total_chunks: int
